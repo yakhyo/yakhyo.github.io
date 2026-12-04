@@ -9,8 +9,8 @@
     // Hero fills the first viewport (dvh tracks iOS Safari's dynamic URL bar).
     min-height: 100dvh;
     box-sizing: border-box;
-    // The ::before / ::after spacers split the free height 1:8 to keep the hero
-    // high; the padding is the minimum gap when there is no free height left.
+    // The ::before / ::after spacers split the free height 1:6, so the hero sits
+    // in the upper part of the screen; the padding is the minimum gap when there is no free height left.
     display: flex;
     flex-direction: column;
     padding: $space-sm 0 clamp($space-md, 6vw, 3.125rem);
@@ -18,7 +18,7 @@
 }
 
 .landing-page::before { content: ""; flex: 1 0 0; }
-.landing-page::after  { content: ""; flex: 8 0 0; }
+.landing-page::after  { content: ""; flex: 6 0 0; }
 
 // Hero entrance, staggered top to bottom.
 @keyframes heroRise {

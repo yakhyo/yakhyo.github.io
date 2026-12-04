@@ -233,6 +233,7 @@
     border-left: 3px solid $brand-primary;
     font-family: $font-serif;
     font-size: 1.15rem;
+    letter-spacing: 0;             // undo Minima's -1px, which also squeezed the takeaways, callout and FAQ boxes
     color: $text-secondary;
     font-style: italic;
 

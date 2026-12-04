@@ -2,13 +2,13 @@
 layout: post
 title: "MobileGaze: Lightweight Gaze Estimation with MobileOne"
 date: 2024-09-18 12:00:00 +0900
-last_modified_at: 2026-07-28 12:00:00 +0900
+last_modified_at: 2026-12-05 12:00:00 +0900
 comments: true
 categories: computer-vision
 tags: [gaze-estimation, mobile, classification, regression, edge-deployment]
 description: "MobileGaze estimates gaze direction with ResNet, MobileNet, and MobileOne backbones. Gaze360-trained, with PyTorch and ONNX weights for real-time inference."
 image:
-  path: https://raw.githubusercontent.com/yakhyo/gaze-estimation/main/assets/out_gif.gif
+  path: https://raw.githubusercontent.com/yakhyo/gaze-estimation/main/assets/results/out_video.jpg
   width: 1280
   height: 720
   alt: "Schoolchildren and a teacher in a classroom, each face boxed in green with a red arrow showing the gaze direction predicted by MobileGaze"
@@ -25,7 +25,7 @@ faq:
 
 MobileGaze estimates gaze direction from a detected face. It builds on L2CS-Net, adds more mobile-friendly backbones, and provides PyTorch and ONNX weights for inference. The implementation is available at [github.com/yakhyo/gaze-estimation](https://github.com/yakhyo/gaze-estimation).
 
-![MobileGaze demo](https://raw.githubusercontent.com/yakhyo/gaze-estimation/main/assets/out_gif.gif){: width="1280" height="720"}
+![Gaze direction arrows on the faces of a teacher and students in a classroom](https://raw.githubusercontent.com/yakhyo/gaze-estimation/main/assets/results/out_video.avif){: width="1280" height="720"}
 
 > **Key takeaways**
 > - MobileGaze predicts gaze as pitch and yaw from a cropped face, trained on Gaze360.
