@@ -85,6 +85,9 @@
 .title {
     font-family: $font-mono-ui;
     font-size: 1.125em;
+    // A monospace space is a full character wide (0.6em), which reads as a hole between words at this
+    // size; pull it in to about half a character.
+    word-spacing: -0.28em;
     color: $chrome-muted;
     min-height: 1.5em;
     display: inline-block;

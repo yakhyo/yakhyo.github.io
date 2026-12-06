@@ -168,14 +168,24 @@ strong, b { font-weight: $weight-medium; }
 }
 
 // Nav links read as paths under the wordmark; the dim "/" is an aria-hidden span in header.html.
+// Each link is a padded 40px-tall box, so the click area is larger than the text while the labels
+// stay 20px apart (9px + 2px + 9px).
 .site-nav .page-link {
   position: relative;
+  display: inline-block;
+  padding: 0 9px;
+  margin: 0 0 0 2px;
+  line-height: 40px;
+  vertical-align: middle;
   font-family: $font-mono-ui;
-  font-size: 0.9375rem;
+  font-size: $text-sm;
   font-weight: $weight-medium;
   text-transform: lowercase;
   color: $text-secondary;
   transition: color 0.3s ease;
+
+  // Minima adds 20px after every link but the last; the padding above replaces it.
+  &:not(:last-child) { margin-right: 0; }
 
   .nav-slash {
     color: $text-faint;            // dimmer than the label, still WCAG AA (4.8:1)
@@ -185,10 +195,11 @@ strong, b { font-weight: $weight-medium; }
   &::after {
     content: '';
     position: absolute;
-    width: 100%;
+    // Inset by the link padding so the underline spans the label only.
+    width: calc(100% - 18px);
     height: 1px;
-    bottom: -2px;
-    left: 0;
+    bottom: 9px;
+    left: 9px;
     background-color: $ink-hover;
     transform: scaleX(0);
     transform-origin: bottom left;
@@ -209,7 +220,33 @@ strong, b { font-weight: $weight-medium; }
   }
 }
 
-// --- Theme toggle ---
+// --- Header icon buttons (theme toggle, phone menu button) ---
+// Shared feedback: no border at rest, a soft 32px rounded square behind the icon on hover, press
+// and keyboard focus. A fill has no hard edge, so it suits the round sun and the lopsided moon alike.
+@mixin icon-button-fill {
+  position: relative;
+  isolation: isolate;              // keeps the z-index: -1 fill above the header background
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    border-radius: 8px;
+    background: $bg-tag;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  // Hover only where a pointer can hover; on touch screens it would stick after a tap.
+  @media (hover: hover) {
+    &:hover::before { opacity: 1; }
+  }
+  &:active::before,
+  &:focus-visible::before { opacity: 1; }
+}
+
 .theme-toggle {
   float: right;
   display: inline-flex;
@@ -218,7 +255,7 @@ strong, b { font-weight: $weight-medium; }
   width: 2.25rem;
   height: 2.25rem;
   // Centre the 36px button against Minima's ~54px header line.
-  margin: 9px 0 9px 0.5rem;
+  margin: 9px 0 9px 0.75rem;
   padding: 0;
   background: transparent;
   border: none;
@@ -228,30 +265,17 @@ strong, b { font-weight: $weight-medium; }
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.3s ease;
-  position: relative;
-
-  // Hover outline: a 28px rounded box inside the 36px button, so the header spacing stays the same.
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 1px $border-light;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
-  }
+  @include icon-button-fill;
 
   &:hover { color: $ink-hover; }
-  &:hover::before,
-  &:focus-visible::before { opacity: 1; }
 
   .theme-icon { display: none; }
   // Default (light): show the moon ("switch to dark").
   .theme-icon-light { display: block; }
 
+  // Below 600px Minima pins the menu button to the right; keep the toggle clear of it.
   @media screen and (max-width: 600px) {
-    margin-left: 0.35rem;
+    margin-right: 2.75rem;
   }
 }
 
@@ -291,38 +315,88 @@ pre, code {
   border-color: $border-light;
 }
 
-// Mobile nav dropdown (below 600px): Minima hardcodes it white.
-// Phone: the three links fit next to the wordmark, so Minima's hamburger menu is not used.
+// Phone (below 600px): Minima collapses the links into a dropdown behind the menu button.
 @media screen and (max-width: 600px) {
   .site-nav {
-    position: static;
-    float: right;
-    border: 0;
-    background: none;
-    text-align: right;
+    // Closed, the menu button is a plain icon like the theme toggle; the box appears only when
+    // the menu is open. Minima hardcodes it white, so both states are set here.
+    background-color: transparent;
+    border-color: transparent;
 
-    .nav-trigger,
-    label[for="nav-trigger"] { display: none; }
+    &:has(input:checked) {
+      background-color: $bg-surface;
+      border-color: $border-light;
+    }
 
-    // Minima hides the links with `input ~ .trigger`; match that selector so this wins.
-    input ~ .trigger { display: block; clear: none; padding: 0; }
+    // Browsers without :has() keep the box in both states, so the open menu still has a background.
+    @supports not selector(:has(*)) {
+      background-color: $bg-surface;
+      border-color: $border-light;
+    }
 
-    .page-link {
-      display: inline;
-      margin: 0 0 0 0.7rem;
+    // Minima hides the checkbox with display: none, which also removes it from
+    // the tab order. Hide it visually instead so the keyboard can open the menu.
+    .nav-trigger {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .nav-trigger:focus-visible + label {
+      outline: 2px solid $brand-primary;
+      outline-offset: -2px;
+      border-radius: 5px;
+    }
+
+    // Minima puts the box at top: 9px; its 1px border would leave the button 1px below the toggle.
+    top: 8px;
+
+    // Same colours and hover/press feedback as the theme toggle.
+    label[for="nav-trigger"] {
+      @include icon-button-fill;
+      color: $chrome-muted;
+      transition: color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+
+      &:hover { color: $ink-hover; }
+    }
+
+    .nav-trigger:focus-visible + label::before { opacity: 1; }
+
+    // Centre the icon in the 36px button (Minima offsets it with padding for its own icon).
+    .menu-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      float: none;
+      width: 36px;
+      height: 36px;
       padding: 0;
-      line-height: 54px;
-      font-size: $text-sm;
+
+      > svg { fill: none; }
+    }
+
+    // Open menu: one link per row, right-aligned, each as wide as its label so the
+    // underline stays under the text.
+    input:checked ~ .trigger {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 0 0 4px;
+    }
+
+    // Compact rows; the label's right edge lines up with the menu icon above it.
+    .page-link {
+      margin: 0;
+      line-height: 34px;
+
+      &::after { bottom: 6px; }
     }
   }
-
-  .site-title { font-size: 0.9375rem; }
-}
-
-// Very narrow phones (320px): tighten so the row still fits on one line.
-@media screen and (max-width: 359px) {
-  .site-nav .page-link { margin-left: 0.45rem; font-size: $text-chrome; }
-  .site-title { font-size: 0.875rem; }
 }
 
 // --- Site footer ---
