@@ -15,6 +15,12 @@
         </a>
         {%- endif -%}
 
+        {%- if site.profiles.scholar -%}
+        <a href="{{ site.profiles.scholar }}" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar">
+          {% include icon.html name="google-scholar" %}
+        </a>
+        {%- endif -%}
+
         {%- if site.profiles.twitter -%}
         <a href="{{ site.profiles.twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
           {% include icon.html name="twitter" %}
@@ -36,6 +42,18 @@
         {%- if site.profiles.youtube -%}
         <a href="{{ site.profiles.youtube }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
           {% include icon.html name="youtube" %}
+        </a>
+        {%- endif -%}
+
+        {%- if site.profiles.telegram -%}
+        <a href="{{ site.profiles.telegram }}" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+          {% include icon.html name="telegram" %}
+        </a>
+        {%- endif -%}
+
+        {%- if site.email -%}
+        <a href="mailto:{{ site.email }}" aria-label="Email">
+          {% include icon.html name="mail" %}
         </a>
         {%- endif -%}
       </div>
