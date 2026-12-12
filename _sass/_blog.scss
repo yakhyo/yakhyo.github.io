@@ -1,5 +1,8 @@
 // Blog: index page and single-post styles
 
+// lucide chevron-down (24px grid, 2px stroke) for CSS-only disclosures.
+$chevron-down-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+
 // 1. Blog index page
 
 // Page titles: one step above .post-content h2, and below the article title
@@ -118,22 +121,30 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.5rem;
   color: $text-muted;
   font-size: $text-sm;
   margin-bottom: 0;
 
+  // inline-flex drops the template's whitespace, so the gap alone spaces the dot.
   .meta-item {
     display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
     white-space: nowrap;
   }
 
-  .meta-updated {
-    color: $text-muted;
-    font-size: 0.825rem;
+  // "·" between items; the empty alt keeps screen readers from announcing it.
+  .meta-item + .meta-item::before {
+    content: #{'"·" / ""'};
   }
+}
+
+// Dates speak the nav's mono: under a post title and in the blog index.
+.post-header .post-meta,
+.post-list .post-meta {
+  font-family: $font-mono-ui;
+  font-size: $text-chrome;
+  font-variant-numeric: tabular-nums;
 }
 
 .post-excerpt {
@@ -153,7 +164,7 @@
 .post-header .post-title {
   font-family: $font-sans;
   font-size: 2.25rem;
-  font-weight: $weight-medium;
+  font-weight: $weight-semibold;   // same weight as the page titles
   line-height: 1.2;
   letter-spacing: -0.022em;
   margin-bottom: 0.75rem;
@@ -215,7 +226,7 @@
     border-radius: $radius;
   }
   // Code inside <pre> is styled by Minima's rouge block; don't double-pad it.
-  pre code { background: none; padding: 0; font-size: 0.95em; }
+  pre code { background: none; padding: 0; font-size: $text-sm; }
 
   ul, ol {
     margin-left: 1.5rem;
@@ -232,7 +243,7 @@
     padding: 0.25em 0 0.25em 1.25rem;
     border-left: 3px solid $brand-primary;
     font-family: $font-serif;
-    font-size: 1.15rem;
+    font-size: 1.125rem;   // 18px
     letter-spacing: 0;             // undo Minima's -1px, which also squeezed the takeaways, callout and FAQ boxes
     color: $text-secondary;
     font-style: italic;
@@ -259,14 +270,11 @@
     > p { margin: 0 0 0.6rem; }
     > p:last-child { margin-bottom: 0; }
 
-    // Bold label -> mono uppercase eyebrow.
+    // Bold label -> quiet sentence-case label.
     > p:first-child > strong:first-child {
-      font-family: $font-mono;
-      font-size: $text-xs;
-      font-weight: $weight-semibold;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: $text-faint;
+      font-size: $text-chrome;
+      font-weight: $weight-medium;
+      color: $text-muted;
     }
 
     ul {
@@ -536,10 +544,8 @@
 
   .post-toc-title {
     margin: 0 0 0.6rem;
-    font-size: $text-xs;
-    font-weight: $weight-semibold;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: $text-chrome;
+    font-weight: $weight-medium;
     color: $text-muted;
   }
 
@@ -594,7 +600,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border: 1px solid $border-light;
-  border-radius: 50%;
+  border-radius: $radius;
   background: transparent;
   color: $text-secondary;
   cursor: pointer;
@@ -640,7 +646,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: $text-sm;
   color: $text-muted;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -686,7 +692,7 @@
   .post-nav-next { justify-content: flex-end; }
 
   .post-nav-label {
-    font-size: 0.9rem;
+    font-size: $text-sm;
     font-weight: $weight-medium;
     color: inherit;
     // Truncate long titles instead of pushing the button wider than the viewport.
@@ -737,16 +743,19 @@
       padding: 0.75rem 1rem;
       cursor: pointer;
       list-style: none;                 // drop the native marker; use our own
-      font-size: $text-xs;
-      font-weight: $weight-semibold;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-size: $text-chrome;
+      font-weight: $weight-medium;
       color: $text-muted;
 
       &::-webkit-details-marker { display: none; }
+      // lucide chevron-down as a mask, so it takes the label's color; flipped when open.
       &::after {
-        content: "\25BE";               // ▾, flipped when open
-        font-size: 0.9rem;
+        content: "";
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        -webkit-mask: $chevron-down-mask;
+        mask: $chevron-down-mask;
         transition: transform 0.2s ease;
       }
     }
@@ -786,7 +795,7 @@
   background: $bg-surface;
   color: $text-primary;
   border: 1px solid $text-primary;
-  border-radius: 50%;
+  border-radius: $radius;
   cursor: pointer;
   box-shadow: $shadow-sm;
   opacity: 0;

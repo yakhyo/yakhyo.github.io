@@ -12,6 +12,7 @@ description: "Resume of Yakhyokhuja Valikhujaev — AI/ML Software Engineer; LLM
     <h1 class="resume-name">Yakhyokhuja Valikhujaev</h1>
     <p class="resume-role">AI/ML Software Engineer</p>
     <div class="resume-social" aria-label="Profiles">
+      <a href="mailto:{{ site.email }}" aria-label="Email">{% include icon.html name="mail" %}</a>
       <a href="{{ site.profiles.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">{% include icon.html name="github" %}</a>
       <a href="{{ site.profiles.scholar }}" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar">{% include icon.html name="google-scholar" %}</a>
       <a href="{{ site.profiles.stackoverflow }}" target="_blank" rel="noopener noreferrer" aria-label="Stack Overflow">{% include icon.html name="stack-overflow" %}</a>

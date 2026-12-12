@@ -32,7 +32,7 @@
     }
 }
 
-.profile-photo   { animation: heroRise 0.45s ease-out both; }
+.profile-photo-frame { animation: heroRise 0.45s ease-out both; }
 .whoami          { animation: heroRise 0.45s ease-out 0.04s both; }
 .name            { animation: heroRise 0.45s ease-out 0.08s both; }
 .title           { animation: heroRise 0.45s ease-out 0.16s both; }
@@ -52,11 +52,22 @@
     align-items: center;
 }
 
-.profile-photo {
+// The frame clips to the circle; the photo inside is zoomed 1.15× around the face (the centre of
+// the UniFace face box on avatar.webp, 52% / 44%). Sizes stay on .profile-photo, which the frame wraps.
+.profile-photo-frame {
     grid-area: photo;
+    border-radius: 50%;
+    overflow: hidden;
+    isolation: isolate;   // keeps Safari clipping the scaled photo to the circle
+}
+
+.profile-photo {
+    display: block;
     width: 180px;
     height: 180px;
-    border-radius: 50%;
+    object-fit: cover;
+    transform: scale(1.15);
+    transform-origin: 52% 44%;
 }
 
 .profile-info {
@@ -78,13 +89,15 @@
     font-weight: $weight-semibold;
     letter-spacing: 0.01em;
     line-height: 1.05;
-    margin: 0;   // page h1: reset UA/theme heading margins
+    // Page h1: reset UA/theme heading margins. The 8px below clears Oswald's tall selection
+    // highlight (it overhangs the tight line box), so it no longer overlaps the role line's.
+    margin: 0 0 8px;
 }
 
 // Typed by landing.js, which adds .typewriter-static when there is nothing to type.
 .title {
     font-family: $font-mono-ui;
-    font-size: 1.125em;
+    font-size: 1.125rem;   // 18px on desktop and tablet; phones keep their own size below
     // A monospace space is a full character wide (0.6em), which reads as a hole between words at this
     // size; pull it in to about half a character.
     word-spacing: -0.28em;
@@ -104,6 +117,12 @@
 .title.typewriter-static::after {
     content: '';
     animation: none;
+}
+
+// landing.js flashes the old title as if selected before typing the next one over it.
+.title-select {
+    background: $text-primary;
+    color: $bg-page;
 }
 
 @keyframes blink {
@@ -131,7 +150,7 @@
 
 .description {
     margin: 20px 0;
-    font-size: 1.2em;
+    font-size: 1.125rem;   // 18px, level with the role line; phones keep their own size below
     color: $text-secondary;
 }
 
@@ -143,8 +162,10 @@
     padding: 10px 20px;
     border-radius: $radius;
     text-decoration: none;
-    font-size: 1.2em;
-    font-weight: $weight-semibold;
+    // Mono lowercase 14px: the buttons speak the nav's voice.
+    font-family: $font-mono-ui;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
     text-transform: lowercase;
     transition: all 0.3s ease;
     position: relative;
@@ -224,21 +245,6 @@ body.landing-page-body footer {
     height: 6px;
     border-radius: 2px;
     background: $text-primary;
-    animation: scrollWheel 1.8s ease-in-out infinite;
-}
-
-@keyframes scrollWheel {
-    0% {
-        opacity: 0;
-        transform: translateY(0);
-    }
-    20% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-        transform: translateY(12px);
-    }
 }
 
 .timeline-section {
@@ -260,8 +266,9 @@ body.landing-page-body footer {
 // landing.css loads after main.css, so these win on source order.
 h2.timeline-section-title {
     text-align: left;
-    font-size: 1.375em;
+    font-size: $text-xl;   // 26px, the post h2 size
     font-weight: $weight-semibold;
+    letter-spacing: normal;
     margin-bottom: 28px;
     color: $text-primary;
 }
@@ -322,7 +329,6 @@ h2.timeline-section-title {
     }
 
     .buttons a {
-        font-size: 1em;
         padding: 8px 16px;
     }
 
@@ -369,7 +375,7 @@ h2.timeline-section-title {
 @media (prefers-reduced-motion: reduce) {
     .landing-page,
     .profile-info,
-    .profile-photo,
+    .profile-photo-frame,
     .whoami,
     .name,
     .social-links,
@@ -384,10 +390,6 @@ h2.timeline-section-title {
     }
 
     // .scroll-down-btn stays out of the list above: transform: none would break its centering.
-    .scroll-down-btn .scroll-dot {
-        animation: none !important;
-    }
-
     .scroll-down-btn {
         transition: opacity 0.2s ease !important;
     }

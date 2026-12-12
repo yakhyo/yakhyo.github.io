@@ -12,7 +12,7 @@
   flex-direction: column;
   padding: 1.25rem;
   border: 1px solid $border-light;
-  border-radius: 12px;
+  border-radius: $radius;
   background: $bg-soft;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -38,7 +38,7 @@
 // `.post-content h2` wins on specificity and renders these at article-heading size.
 .post-content .project__name {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: $text-lg;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: normal;
@@ -50,18 +50,18 @@
   flex-shrink: 0;
   height: 20px;
   width: auto;
-  border-radius: 3px;
+  border-radius: $radius;
 }
 
 .post-content .project__tagline {
   margin: 0.35rem 0 0.6rem;
-  font-size: 0.85rem;
+  font-size: $text-sm;
   color: $text-muted;
 }
 
 .post-content .project__desc {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: $text-sm;
   line-height: 1.6;
   color: $text-secondary;
   flex-grow: 1;
@@ -82,7 +82,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.82rem;
+  font-size: $text-chrome;
   font-weight: 500;
   color: $text-primary;
   text-decoration: none;

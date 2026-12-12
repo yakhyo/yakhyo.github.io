@@ -33,7 +33,7 @@
             {% if entry.category %}
               <span class="timeline-category">{{ entry.category }}</span>
             {% endif %}
-            <span class="timeline-chevron" aria-hidden="true"></span>
+            <span class="timeline-chevron" aria-hidden="true">{% include icon.html name="chevron-down" %}</span>
           </summary>
           <div class="timeline-body">
             <div class="timeline-description">{{ entry.description | markdownify }}</div>
@@ -41,7 +41,7 @@
               {% assign link_domain = entry.link | remove: "https://" | remove: "http://" | remove: "www." | split: "/" | first %}
               <a href="{{ entry.link }}" class="timeline-link"
                  {% if entry.link contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                {{ link_domain }}{% include icon.html name="arrow-up-right" %}
+                {{ link_domain }}{% if entry.link contains 'http' %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}
               </a>
             {% endif %}
           </div>

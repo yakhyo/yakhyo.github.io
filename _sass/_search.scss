@@ -11,7 +11,7 @@
   padding: 0 0.6rem 0 0.875rem;
   background: $bg-soft;
   border: 1px solid $border-light;
-  border-radius: 6px;
+  border-radius: $radius;
   color: $text-faint;
   font-family: $font-sans;
   font-size: $text-sm;
@@ -41,7 +41,7 @@
   margin: 4rem auto 0;
   padding: 0;
   border: 1px solid $border-light;
-  border-radius: 8px;
+  border-radius: $radius;
   background: $bg-surface;
   color: $text-primary;
   box-shadow: $shadow-lg;
@@ -73,7 +73,7 @@
   background: transparent;
   color: $text-primary;
   font-family: $font-sans;
-  font-size: 1.05rem;
+  font-size: $text-base;   // 16px: smaller inputs make phones zoom in
   appearance: none;
 
   &::placeholder { color: $text-faint; }

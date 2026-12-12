@@ -18,9 +18,17 @@
 
 .resume-name {
   margin: 0 0 0.25rem;
-  font-size: 1.75rem;
+  font-size: $text-2xl;   // 32px, the Blog / Projects / About title size
   font-weight: $weight-semibold;
   line-height: 1.2;
+}
+
+// Download PDF: mono lowercase 14px, the landing buttons' lettering.
+.resume-header .btn {
+  font-family: $font-mono-ui;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  text-transform: lowercase;
 }
 
 .resume-role {

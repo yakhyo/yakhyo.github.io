@@ -22,35 +22,49 @@
     }
 
     // Runs under reduced motion too, by design; there landing.scss only stops the cursor blink.
-    // Starts by deleting the first title, which Liquid already rendered, so the hero fades in on stable text.
+    // Select, then retype: hold the title Liquid already rendered, highlight it as if selected,
+    // then type the next one over it.
+    const HOLD_MS = 2800;
+    const SELECT_MS = 450;
+    const TYPE_MS = 75;
     let titleIndex = 0;
-    let charIndex = titles[0].length;
-    let isDeleting = true;
-    let typingSpeed = 100;
 
-    function tick() {
-      const current = titles[titleIndex];
-      if (isDeleting) {
-        titleElement.textContent = current.substring(0, charIndex - 1);
-        charIndex--;
-        typingSpeed = 50;
-      } else {
-        titleElement.textContent = current.substring(0, charIndex + 1);
-        charIndex++;
-        typingSpeed = 100;
-      }
-      if (!isDeleting && charIndex === current.length) {
-        typingSpeed = 2000;
-        isDeleting = true;
-      } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        titleIndex = (titleIndex + 1) % titles.length;
-        typingSpeed = 500;
-      }
-      setTimeout(tick, typingSpeed);
+    // Rewriting the line wipes any selection on it, so hold still while one touches it.
+    function isSelected() {
+      const sel = window.getSelection();
+      return sel && !sel.isCollapsed && sel.containsNode(titleElement, true);
     }
-    // Waits out the title's entrance (0.16s delay + 0.45s rise in landing.scss).
-    setTimeout(tick, 700);
+
+    function later(step, ms) {
+      setTimeout(function () {
+        if (isSelected()) {
+          later(step, 250);
+          return;
+        }
+        step();
+      }, ms);
+    }
+
+    function select() {
+      const mark = document.createElement('span');
+      mark.className = 'title-select';
+      mark.textContent = titles[titleIndex];
+      titleElement.replaceChildren(mark);
+      titleIndex = (titleIndex + 1) % titles.length;
+      later(function () { type(0); }, SELECT_MS);
+    }
+
+    function type(n) {
+      const next = titles[titleIndex];
+      titleElement.textContent = next.substring(0, n);
+      if (n < next.length) {
+        later(function () { type(n + 1); }, TYPE_MS);
+      } else {
+        later(select, HOLD_MS);
+      }
+    }
+
+    later(select, HOLD_MS);
   }
 
   // Without JS the bare #experience anchor still works via the global scroll-padding-top.

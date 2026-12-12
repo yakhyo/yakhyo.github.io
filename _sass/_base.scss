@@ -232,7 +232,7 @@ strong, b { font-weight: $weight-medium; }
     position: absolute;
     inset: 2px;
     z-index: -1;
-    border-radius: 8px;
+    border-radius: $radius;
     background: $bg-tag;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -349,7 +349,7 @@ pre, code {
     .nav-trigger:focus-visible + label {
       outline: 2px solid $brand-primary;
       outline-offset: -2px;
-      border-radius: 5px;
+      border-radius: $radius;
     }
 
     // Minima puts the box at top: 9px; its 1px border would leave the button 1px below the toggle.

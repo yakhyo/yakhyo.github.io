@@ -13,11 +13,13 @@ image:
 
 <div class="landing-page">
     <div class="profile">
-        <img src="{{ site.baseurl }}/assets/images/avatar.webp"
-             alt="Yakhyokhuja Valikhujaev — AI/ML Software Engineer"
-             class="profile-photo"
-             width="150" height="150"
-             fetchpriority="high">
+        <div class="profile-photo-frame">
+            <img src="{{ site.baseurl }}/assets/images/avatar.webp"
+                 alt="Yakhyokhuja Valikhujaev — AI/ML Software Engineer"
+                 class="profile-photo"
+                 width="150" height="150"
+                 fetchpriority="high">
+        </div>
         <div class="profile-info">
             <div class="whoami" aria-hidden="true"><span class="whoami-prompt">$</span> whoami</div>
             <h1 class="name">Yakhyokhuja Valikhujaev</h1>

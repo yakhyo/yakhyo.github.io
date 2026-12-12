@@ -12,17 +12,17 @@ layout: default
     {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
     <p class="post-meta">
       <span class="meta-item">
-        {% include icon.html name="calendar" %}
         <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: date_format }}</time>
       </span>
       <span class="meta-item">
-        {% include icon.html name="clock" %}
         <span class="post-reading-time">{% include reading-time.html content=page.content %}</span>
       </span>
-      {%- if page.last_modified_at -%}
-      <span class="meta-item meta-updated">
-        {% include icon.html name="history" %}
-        <span>Updated <time datetime="{{ page.last_modified_at | date_to_xmlschema }}" itemprop="dateModified">{{ page.last_modified_at | date: date_format }}</time></span>
+      {%- comment -%} "updated" only when it falls on a different day from the publish date. {%- endcomment -%}
+      {%- assign published_day = page.date | date: "%F" -%}
+      {%- assign updated_day = page.last_modified_at | date: "%F" -%}
+      {%- if page.last_modified_at and updated_day != published_day -%}
+      <span class="meta-item">
+        updated <time datetime="{{ page.last_modified_at | date_to_xmlschema }}" itemprop="dateModified">{{ page.last_modified_at | date: date_format }}</time>
       </span>
       {%- endif -%}
       {%- comment -%} Kept for microdata and h-card parsers, but sr-only: single-author site. {%- endcomment -%}

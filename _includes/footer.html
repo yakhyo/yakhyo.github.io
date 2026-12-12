@@ -33,12 +33,6 @@
         </a>
         {%- endif -%}
 
-        {%- if site.profiles.leetcode -%}
-        <a href="{{ site.profiles.leetcode }}" target="_blank" rel="noopener noreferrer" aria-label="LeetCode">
-          {% include icon.html name="code" %}
-        </a>
-        {%- endif -%}
-
         {%- if site.profiles.youtube -%}
         <a href="{{ site.profiles.youtube }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
           {% include icon.html name="youtube" %}
@@ -48,12 +42,6 @@
         {%- if site.profiles.telegram -%}
         <a href="{{ site.profiles.telegram }}" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
           {% include icon.html name="telegram" %}
-        </a>
-        {%- endif -%}
-
-        {%- if site.email -%}
-        <a href="mailto:{{ site.email }}" aria-label="Email">
-          {% include icon.html name="mail" %}
         </a>
         {%- endif -%}
       </div>
