@@ -1,0 +1,53 @@
+{%- comment -%}
+  Keys are documented in _data/projects.yml. Badge width/height only reserve space before
+  the live count loads; CSS sets width: auto, so the real badge width wins.
+{%- endcomment -%}
+
+{%- if site.data.projects.projects -%}
+<div class="project-grid">
+  {%- for p in site.data.projects.projects -%}
+  {%- assign p_post = site.posts | where: "slug", p.post_slug | first -%}
+  {%- capture p_repo -%}https://github.com/{{ p.repo }}{%- endcapture -%}
+  <article class="project{% if p.logo %} project--featured{% endif %}">
+    {%- comment -%} Repeats the GitHub link below, so keyboards and screen readers skip it. {%- endcomment %}
+    <a class="project__picture" href="{{ p_repo }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+      {%- if p.logo -%}{% include {{ p.logo }} %}
+      {%- else -%}<img src="{{ '/assets/images/projects/' | append: p.image | relative_url }}" alt="" width="1280" height="640" decoding="async">
+      {%- endif -%}
+    </a>
+    <div class="project__body">
+      <div class="project__head">
+        <h2 class="sr-only">{{ p.name }}</h2>
+        {%- unless p.stars == false -%}
+        <img class="project__stars"
+             src="https://img.shields.io/github/stars/{{ p.repo }}?style=flat&label=%E2%98%85&color=555555&labelColor=555555"
+             alt="GitHub stars for {{ p.name }}" loading="lazy" decoding="async" width="70" height="20">
+        {%- endunless -%}
+        {%- unless p.downloads == false -%}
+        {%- if p.pypi %}
+        <img class="project__stars"
+             src="https://img.shields.io/pepy/dt/{{ p.pypi }}?style=flat&label=%E2%86%93&color=555555&labelColor=555555"
+             alt="PyPI downloads for {{ p.name }}" loading="lazy" decoding="async" width="50" height="20">
+        {%- else %}
+        <img class="project__stars"
+             src="https://img.shields.io/github/downloads/{{ p.repo }}/total?style=flat&label=%E2%86%93&color=555555&labelColor=555555"
+             alt="Release downloads for {{ p.name }}" loading="lazy" decoding="async" width="50" height="20">
+        {%- endif %}
+        {%- endunless -%}
+      </div>
+      <p class="project__tagline">{{ p.tagline }}</p>
+
+      {%- if p.logo and p.demo %}
+      <a class="btn btn-primary project__demo" href="{{ p.demo }}" target="_blank" rel="noopener noreferrer">Try the demo</a>
+      {%- endif %}
+      <div class="project__links">
+        <a href="{{ p_repo }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        {%- if p.docs -%}<a href="{{ p.docs }}" target="_blank" rel="noopener noreferrer">Docs</a>{%- endif -%}
+        {%- if p.demo and p.logo == nil -%}<a href="{{ p.demo }}" target="_blank" rel="noopener noreferrer">Demo</a>{%- endif -%}
+        {%- if p_post -%}<a href="{{ p_post.url | relative_url }}">Write-up</a>{%- endif -%}
+      </div>
+    </div>
+  </article>
+  {%- endfor -%}
+</div>
+{%- endif -%}

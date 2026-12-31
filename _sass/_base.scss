@@ -1,0 +1,594 @@
+// Base: global chrome and utilities (icons, accessibility, typography, nav, footer, buttons, 404).
+
+// Anchor jumps must clear the sticky .site-header (~57px), or the target lands behind the nav.
+html {
+  scroll-padding-top: 5rem;
+  scrollbar-gutter: stable;     // short pages keep the scrollbar's space, so the nav does not shift
+  // Must stay opaque: a transparent html lets body's background spread to the canvas and
+  // paint under the overscroll strip below, leaving it visible at rest.
+  background: $bg-page;
+}
+
+// Overscroll fill, so the nav and footer colour continues when the page bounces past either end.
+// It spans one screen above to one below: browsers disagree on whether fixed elements move with it.
+body::before {
+  content: '';
+  position: fixed;
+  top: -100vh;
+  left: 0;
+  right: 0;
+  height: 300vh;                // -100vh .. +200vh of the viewport
+  background: $bg-nav;
+  pointer-events: none;
+  z-index: -1;                  // hidden behind body's opaque background at rest
+}
+
+// Don't let the strip print as a gray band on paper.
+@media print {
+  body::before { display: none; }
+}
+
+// --- Icons: inline SVG from _includes/icon.html, colored by currentColor ---
+.icon {
+  display: inline-block;
+  vertical-align: -0.125em;     // baseline-align with surrounding text
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  transition: filter 0.2s ease;
+}
+
+// --- Accessibility ---
+// Keyboard-only focus ring; mouse clicks don't trigger :focus-visible.
+:focus-visible {
+  outline: 2px solid $brand-primary;
+  outline-offset: 2px;
+  border-radius: $radius;
+}
+
+// Visually hide while keeping accessible to screen readers.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Skip link (WCAG 2.4.1): off-screen until focused, then drops in above the sticky header.
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3.5rem;
+  z-index: 200;                 // above the sticky header (z-index 100)
+  padding: 0.5rem 1rem;
+  background: $brand-primary;
+  // Paired with $brand-primary so it inverts in dark mode; plain white would vanish there.
+  color: $btn-solid-fg;
+  border-radius: $radius;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  text-decoration: none;
+  transition: top 0.15s ease;
+
+  &:focus { top: 0.5rem; }
+}
+
+// The <main> skip target shouldn't paint a focus ring when jumped to.
+#main-content:focus { outline: none; }
+
+// Honor prefers-reduced-motion site-wide: state still changes, just instantly.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// site.js sets this for the instant the theme flips, so every color changes in the same frame.
+.theme-switching {
+  &,
+  *,
+  *::before,
+  *::after { transition: none !important; }
+}
+
+// --- Typography ---
+body {
+  font-family: $font-sans;
+  font-size: $text-base;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: $text-primary;
+  background: $bg-page;        // must be opaque: it hides the overscroll strip
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: $font-sans;
+}
+
+// Override Minima's defaults so every code surface uses the same mono font.
+code, pre, kbd, samp { font-family: $font-mono; }
+
+// Medium instead of the browser's 700, so inline emphasis never out-bolds a heading.
+strong, b { font-weight: $weight-medium; }
+
+.post-title {
+  font-size: 2.125rem;
+  font-weight: $weight-semibold;
+  line-height: 1.25;
+  letter-spacing: -0.01em;      // tighten slightly at large sizes
+  margin-bottom: 0.5rem;
+
+  // Long titles wrap aggressively on phones.
+  @media (max-width: 480px) {
+    font-size: 1.625rem;
+    line-height: 1.2;
+  }
+}
+
+// --- Site header / nav ---
+// 56px at the top of the page. site.js sets .is-scrolled on <html> once it scrolls: the bar shrinks to
+// 44px and becomes clearer glass. --nav-pad is the space above and below its 36px row.
+:root {
+  --nav-pad: 10px;
+  --nav-height: calc(36px + 2 * var(--nav-pad));
+
+  &.is-scrolled { --nav-pad: 4px; }
+}
+
+.site-header {
+  min-height: 0;                // Minima's 56px would stop it from shrinking
+  margin-bottom: calc(56px - var(--nav-height));   // keeps the page still while the bar shrinks
+  border-top: none;             // drop Minima's default top border
+  border-bottom: none;          // $bg-nav and the blur separate the nav; Minima draws a line here
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: $bg-nav;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.25s ease, margin-bottom 0.25s ease;
+
+  .is-scrolled & {
+    background: var(--bg-nav-glass);
+    -webkit-backdrop-filter: var(--nav-filter);
+    backdrop-filter: var(--nav-filter);
+    --text-secondary: var(--nav-ink);
+    --chrome-muted: var(--nav-ink);
+  }
+}
+
+// Changing page: the old page fades into the new one while the bar grows back to 56px, instead of
+// jumping. Browsers without this feature open the page as usual.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .site-header { view-transition-name: site-header; }
+
+  // Keep both bars centred, or the menu words show double while the height changes.
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header) {
+    height: 100%;
+    object-fit: none;
+  }
+}
+
+// Shared hover feedback for the name, the links and the icon buttons: no border at rest, a soft
+// rounded box inside the bar on hover, press and keyboard focus.
+@mixin hover-fill($inset) {
+  position: relative;
+  isolation: isolate;              // keeps the z-index: -1 fill above the header background
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: $inset;
+    z-index: -1;
+    border-radius: $radius;
+    background: $bg-tag;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  // Hover only where a pointer can hover; on touch screens it would stick after a tap.
+  @media (hover: hover) {
+    &:hover::before { opacity: 1; }
+  }
+  &:active::before,
+  &:focus-visible::before { opacity: 1; }
+}
+
+// The name, the menu links and the footer line share one text style.
+.site-title,
+.site-nav .page-link,
+.footer-copyright p {
+  font-family: $font-nav;
+  font-size: $text-sm;
+  font-weight: $weight-regular;
+  letter-spacing: -0.02em;
+}
+
+// Name: the "Y" icon and plain text; phones show the icon only. The left margin cancels the
+// padding, so the icon lines up with the page.
+.site-title {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  margin: var(--nav-pad) 0 var(--nav-pad) -8px;
+  padding: 0 14px 0 8px;
+  gap: 8px;
+  line-height: 1;
+  transition: color 0.3s ease, margin 0.25s ease;
+  @include hover-fill(2px);
+
+  &, &:visited { color: $text-primary; }   // Minima greys visited links
+  &:hover { color: $ink-hover; text-decoration: none; }
+
+  .site-title-icon {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    letter-spacing: 0;
+  }
+
+  @media screen and (max-width: 600px) {
+    margin-left: -6px;
+    padding: 0 6px;
+
+    .site-title-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    .site-title-text { display: none; }
+  }
+}
+
+// Pure white in dark mode, so it stands out from the grey links.
+:root[data-theme="dark"] .site-title { color: $ink-hover; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .site-title { color: $ink-hover; }
+}
+
+// Flex centres the links exactly; as inline text they sat half a pixel low on Retina screens.
+// Phones have their own column layout below.
+@media screen and (min-width: 601px) {
+  .site-nav .trigger {
+    display: flex;
+    align-items: center;
+    height: var(--nav-height);
+    transition: height 0.25s ease;
+  }
+}
+
+// Each link is a padded 40px-tall box, so the click area is larger than the text while the labels
+// stay 20px apart (9px + 2px + 9px).
+.site-nav .page-link {
+  display: inline-block;
+  padding: 0 9px;
+  margin: 0 0 0 2px;
+  line-height: 40px;
+  color: $text-secondary;
+  transition: color 0.3s ease;
+
+  // Minima adds 20px after every link but the last; the padding above replaces it.
+  &:not(:last-child) { margin-right: 0; }
+
+  @include hover-fill(4px 0);
+
+  &:hover {
+    text-decoration: none;
+    color: $ink-hover;
+  }
+
+  // The current page keeps an underline, inset by the link padding so it spans the label only.
+  &.active {
+    color: $ink-hover;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 9px;
+      bottom: 9px;
+      left: 9px;
+      // Thinner than 1px on sharp screens. A border, because browsers never round it down to nothing.
+      border-bottom: 0.67px solid $ink-hover;
+    }
+  }
+}
+
+// --- Theme toggle ---
+.theme-toggle {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: var(--nav-pad) 0 var(--nav-pad) 0.75rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: $radius;
+  color: $chrome-muted;
+  cursor: pointer;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s ease, margin 0.25s ease;
+  @include hover-fill(2px);
+
+  &:hover { color: $ink-hover; }
+
+  .theme-icon { display: none; }
+  // Default (light): show the moon ("switch to dark").
+  .theme-icon-light { display: block; }
+
+  // Below 600px Minima pins the menu button to the right; keep the toggle clear of it.
+  @media screen and (max-width: 600px) {
+    margin-right: 2.75rem;
+  }
+}
+
+// Dark chosen explicitly → show the sun ("switch to light").
+:root[data-theme="dark"] .theme-toggle {
+  .theme-icon-light { display: none; }
+  .theme-icon-dark  { display: block; }
+}
+
+// Following the OS in the dark (no explicit choice) → also show the sun.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle {
+    .theme-icon-light { display: none; }
+    .theme-icon-dark  { display: block; }
+  }
+}
+
+// --- Minima overrides ---
+// Minima hardcodes light colors in a few defaults; these load after it, so they win on source order.
+
+// Minima's #3f3f3f cell text and even-row zebra stripe break in dark mode, so rows are separated
+// by borders alone. .post-content refines cell spacing on top.
+table {
+  color: $text-primary;
+
+  th {
+    background-color: $bg-soft;
+    border-color: $border-light;
+  }
+  td { border-color: $border-light; }
+  tr:nth-child(even) { background-color: transparent; }
+}
+
+// Minima paints these #eef with an #e8e8e8 border; .post-content overrides again in _blog/_syntax.
+pre, code {
+  background-color: $bg-tag;
+  border-color: $border-light;
+}
+
+// Phone (below 600px): Minima collapses the links into a dropdown behind the menu button.
+@media screen and (max-width: 600px) {
+  .site-nav {
+    top: calc(var(--nav-pad) - 1px);   // less its 1px border
+    transition: top 0.25s ease;
+    // Closed, the menu button is a plain icon like the theme toggle; the box appears only when
+    // the menu is open. Minima hardcodes it white, so both states are set here.
+    background-color: transparent;
+    border-color: transparent;
+
+    &:has(input:checked) {
+      background-color: $bg-surface;
+      border-color: $border-light;
+    }
+
+    // Browsers without :has() keep the box in both states, so the open menu still has a background.
+    @supports not selector(:has(*)) {
+      background-color: $bg-surface;
+      border-color: $border-light;
+    }
+
+    // Minima hides the checkbox with display: none, which also removes it from
+    // the tab order. Hide it visually instead so the keyboard can open the menu.
+    .nav-trigger {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .nav-trigger:focus-visible + label {
+      outline: 2px solid $brand-primary;
+      outline-offset: -2px;
+      border-radius: $radius;
+    }
+
+    // Same colours and hover/press feedback as the theme toggle.
+    label[for="nav-trigger"] {
+      @include hover-fill(2px);
+      color: $chrome-muted;
+      transition: color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+
+      &:hover { color: $ink-hover; }
+    }
+
+    .nav-trigger:focus-visible + label::before { opacity: 1; }
+
+    // Centre the icon in the 36px button (Minima offsets it with padding for its own icon).
+    .menu-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      float: none;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+
+      > svg { fill: none; }
+    }
+
+    // Open menu: one link per row, right-aligned, each as wide as its label so the
+    // underline and the hover box fit the text.
+    input:checked ~ .trigger {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 0 0 4px;
+    }
+
+    // Compact rows; the label's right edge lines up with the menu icon above it.
+    .page-link {
+      margin: 0;
+      line-height: 34px;
+
+      &::before { inset: 1px 4px; }   // clear of the menu border
+      &.active::after { bottom: 6px; }
+    }
+  }
+}
+
+// --- Site footer ---
+.site-footer {
+  border-top: none;             // no line, like the nav; Minima draws one
+  background: $bg-nav;
+  padding: 0.75rem 0;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copyright {
+  text-align: left;
+  margin: 0;
+  padding: 0;
+
+  p {
+    margin: 0;
+    color: $text-muted;
+  }
+}
+
+// The negative margins let the 32px links keep the footer low and end at the page edge.
+.footer-social {
+  margin: -4px -8px -4px 0;
+
+  .social-link:not(:hover) { color: $text-muted; }   // level with the copyright line
+}
+
+// Footer stacks vertically on narrow viewports.
+@media (max-width: 768px) {
+  .footer-content {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .footer-copyright { text-align: center; }
+  .footer-social { justify-content: center; margin-right: 0; }
+}
+
+// --- Social icons: _includes/social-links.html on Home, in the footer and on Resume ---
+.social-links, .footer-social, .resume-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &, &:visited { color: $chrome-muted; }
+  &:hover { color: $ink-hover; text-decoration: none; }
+
+  // The drawings fill their square differently; these make them look the same size.
+  .icon-email    { transform: scale(0.88); }
+  .icon-telegram,
+  .icon-twitter  { transform: scale(0.94); }
+  .icon-scholar,
+  .icon-youtube  { transform: scale(1.05); }
+}
+
+// --- Buttons: .btn is outlined, .btn-primary is solid ---
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: $radius;
+  font-family: $font-nav;
+  font-weight: $weight-medium;
+  font-size: $text-sm;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border: 1px solid $brand-primary;
+  color: $brand-primary;
+  background: transparent;
+  transition: all 0.25s ease;
+  cursor: pointer;
+
+  // No lift on hover: color shift only.
+  &:hover {
+    border-color: $brand-primary-hover;
+    color: $brand-primary-hover;
+    text-decoration: none;
+  }
+}
+
+.btn-primary {
+  background: $btn-solid-bg;
+  border-color: $btn-solid-bg;
+  color: $btn-solid-fg;
+
+  // Minima's `a:visited` (0,1,1) would turn the label blue once clicked.
+  &:visited { color: $btn-solid-fg; }
+
+  &:hover {
+    background: $ink-hover;
+    border-color: $ink-hover;
+    color: $btn-solid-fg;
+  }
+}
+
+// --- 404 page ---
+.error-page {
+  margin: 10px auto;
+  max-width: 600px;
+  text-align: center;
+
+  h1 {
+    margin: 30px 0;
+    font-size: 4em;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+}

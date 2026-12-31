@@ -1,0 +1,9 @@
+body.landing-page-body footer {
+  display: block;
+}
+
+.timeline-section,
+.timeline-entry {
+  opacity: 1;
+  transform: none;
+}

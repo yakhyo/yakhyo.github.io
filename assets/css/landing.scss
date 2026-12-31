@@ -1,0 +1,393 @@
+---
+---
+@import "tokens";
+@import "mixins";
+// No component imports: main.css (on every page) already ships the timeline styles.
+
+.landing-page {
+    text-align: left;
+    // Hero fills the first viewport. svh, not dvh: dvh resizes the hero whenever a phone's address bar
+    // shows or hides, which makes the timeline below it jump while scrolling.
+    min-height: 100svh;
+    box-sizing: border-box;
+    // The ::before / ::after spacers split the free height 1:6, so the hero sits
+    // in the upper part of the screen; the padding is the minimum gap when there is no free height left.
+    display: flex;
+    flex-direction: column;
+    padding: $space-sm 0 clamp($space-md, 6vw, 3.125rem);
+    margin-left: 0;
+}
+
+.landing-page::before { content: ""; flex: 1 0 0; }
+.landing-page::after  { content: ""; flex: 6 0 0; }
+
+// Hero entrance, staggered top to bottom.
+@keyframes heroRise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-photo-frame { animation: heroRise 0.45s ease-out both; }
+.whoami          { animation: heroRise 0.45s ease-out 0.04s both; }
+.name            { animation: heroRise 0.45s ease-out 0.08s both; }
+.title           { animation: heroRise 0.45s ease-out 0.16s both; }
+.social-links    { animation: heroRise 0.45s ease-out 0.24s both; }
+.description      { animation: heroRise 0.45s ease-out 0.32s both; }
+.buttons         { animation: heroRise 0.45s ease-out 0.40s both; }
+
+// One grid for photo, info and socials, so ≤480px can rearrange them without HTML changes.
+.profile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "photo info"
+        "photo socials";
+    column-gap: 20px;
+    row-gap: 8px;
+    align-items: center;
+}
+
+// The frame clips to the circle; the photo inside is zoomed 1.15× around the face (the centre of
+// the UniFace face box on avatar.webp, 52% / 44%). Sizes stay on .profile-photo, which the frame wraps;
+// the border is the grey ring, so the whole avatar is the photo plus twice the ring.
+.profile-photo-frame {
+    grid-area: photo;
+    border: 3px solid $bg-tag;
+    border-radius: 50%;
+    overflow: hidden;
+    isolation: isolate;   // keeps Safari clipping the scaled photo to the circle
+}
+
+.profile-photo {
+    display: block;
+    width: 174px;
+    height: 174px;
+    object-fit: cover;
+    transform: scale(1.15);
+    transform-origin: 52% 44%;
+}
+
+.profile-info {
+    grid-area: info;
+    min-width: 0;
+    align-self: end;
+}
+
+.whoami {
+    font-family: $font-mono;
+    font-size: 0.9375rem;
+    color: $text-primary;
+    margin-bottom: 0.4rem;
+}
+
+.name {
+    font-size: 2.5rem;
+    font-weight: $weight-semibold;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 6px;   // page h1: reset the theme's heading margins
+}
+
+.title {
+    font-family: $font-nav;
+    font-size: 1.125rem;   // 18px on desktop and tablet; phones keep their own size below
+    letter-spacing: -0.02em;
+    color: $chrome-muted;
+    display: inline-block;
+}
+
+// The word landing.js swaps: both words share one cell, as wide as the longer one, so the rest of the title stays still.
+.title-roll {
+    display: inline-grid;
+    overflow: hidden;
+
+    > span {
+        grid-area: 1 / 1;
+        justify-self: center;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    > .is-in,
+    > .is-out {
+        transition: transform 0.5s cubic-bezier(0.22, 0.7, 0.2, 1), opacity 0.35s ease, visibility 0.5s;
+    }
+
+    > .is-in {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+    }
+
+    > .is-out { transform: translateY(-100%); }
+}
+
+.social-links {
+    grid-area: socials;
+    align-self: start;
+    margin-left: -8px;       // the first icon, not its tap area, lines up with the text
+}
+
+.social-links .social-link {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+}
+
+.description {
+    margin: 20px 0;
+    font-family: $font-nav;
+    font-size: $text-base;   // a step below the role line; phones keep their own size below
+    text-wrap: balance;      // no single word left alone on the second line
+    letter-spacing: -0.02em;
+    color: $text-secondary;
+}
+
+.buttons a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 10px 10px 10px 0;
+    padding: 10px 20px;
+    border-radius: $radius;
+    text-decoration: none;
+    // The same lettering as .btn on the other pages.
+    font-family: $font-nav;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    letter-spacing: -0.01em;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.read-blog {
+    @include arrow-nudge(3px, 0);
+
+    background-color: $btn-solid-bg;
+    border: 1px solid $btn-solid-bg;
+    box-shadow: $shadow-lg;
+    color: $btn-solid-fg !important;
+
+    .icon {
+        width: 0.9em;
+        height: 0.9em;
+    }
+}
+
+.read-blog:hover {
+    background-color: $ink-hover;
+    border-color: $ink-hover;
+}
+
+.about-me {
+    background: transparent;
+    color: $text-primary !important;
+    border: 1px solid $text-primary;
+}
+
+.about-me:hover {
+    border-color: $ink-hover;
+    color: $ink-hover !important;
+}
+
+body.landing-page-body footer {
+    display: none;
+}
+
+// landing.js toggles .is-hidden once the page scrolls away from the hero.
+.scroll-down-btn {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    // Mouse-shaped capsule; .scroll-dot is its wheel.
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    box-sizing: border-box;
+    width: 18px;
+    height: 34px;
+    padding-top: 6px;
+    border-radius: 10px;
+    background: $surface-overlay;
+    border: 1px solid $text-primary;
+    cursor: pointer;
+    transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.2s ease;
+}
+
+.scroll-down-btn:hover {
+    border-color: $ink-hover;
+}
+
+// visibility + pointer-events keep the faded button out of the tab order and hit-testing.
+.scroll-down-btn.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(14px);
+    pointer-events: none;
+}
+
+.scroll-down-btn .scroll-dot {
+    width: 3px;
+    height: 6px;
+    border-radius: 2px;
+    background: $text-primary;
+}
+
+.timeline-section {
+    margin-top: 80px;
+    // Small top padding so the heading sits just under the header after the scroll-down jump.
+    padding-top: 24px;
+    border-top: 1px solid $border-light;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.timeline-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+// The h2 qualifier ties .post-content h2 from _blog.scss on specificity (0,1,1);
+// landing.css loads after main.css, so these win on source order.
+h2.timeline-section-title {
+    text-align: left;
+    font-size: $text-xl;   // 26px, the post h2 size
+    font-weight: $weight-semibold;
+    letter-spacing: normal;
+    margin-bottom: 28px;
+    color: $text-primary;
+}
+
+@media (max-width: 768px) and (min-width: 481px) {
+    .timeline-section {
+        margin-top: 60px;
+        padding-top: 28px;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile {
+        column-gap: 16px;
+    }
+
+    .profile-photo {
+        width: 154px;
+        height: 154px;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile {
+        grid-template-areas:
+            "photo info"
+            "socials socials";
+        column-gap: 14px;
+        row-gap: 14px;
+    }
+
+    .profile-photo-frame { border-width: 2px; }
+
+    .profile-photo {
+        width: 116px;
+        height: 116px;
+    }
+
+    .profile-info {
+        align-self: center;
+    }
+
+    .whoami {
+        font-size: $text-chrome;
+        margin-bottom: 0.25rem;
+    }
+
+    .name {
+        font-size: 1.65rem;
+        line-height: 1.15;
+    }
+
+    .title { font-size: 1em; }
+
+    .social-links { margin-left: -10px; }
+
+    .social-links .social-link {
+        width: 40px;
+        height: 40px;
+    }
+
+    .buttons a {
+        padding: 8px 16px;
+    }
+
+    .description {
+        font-size: 0.9375rem;   // 15px
+        margin: 16px 0 8px;
+    }
+
+    .scroll-down-btn {
+        bottom: 20px;
+        width: 16px;
+        height: 30px;
+    }
+
+    .timeline-section {
+        margin-top: 60px;
+        padding-top: 28px;
+    }
+
+    h2.timeline-section-title {
+        font-size: 1.25em;
+    }
+}
+
+@media (max-width: 360px) {
+    .profile {
+        column-gap: 12px;
+    }
+
+    .name {
+        font-size: 1.4rem;
+    }
+
+    .title {
+        font-size: 0.95em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-page,
+    .profile-info,
+    .profile-photo-frame,
+    .whoami,
+    .name,
+    .social-links,
+    .description,
+    .buttons,
+    .timeline-section,
+    .timeline-entry {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
+
+    // .scroll-down-btn stays out of the list above: transform: none would break its centering.
+    .scroll-down-btn {
+        transition: opacity 0.2s ease !important;
+    }
+
+    .title {
+        animation: none !important;
+    }
+}

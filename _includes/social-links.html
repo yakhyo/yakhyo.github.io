@@ -1,0 +1,5 @@
+{%- comment -%} One row of social icons. include.links: keys from _data/profile_names.yml, space-separated, in display order. {%- endcomment -%}
+{%- assign keys = include.links | split: " " -%}
+{%- for key in keys %}
+<a class="social-link" {% if key == "email" %}href="mailto:{{ site.email }}"{% else %}href="{{ site.profiles[key] }}" target="_blank" rel="noopener noreferrer"{% endif %}>{% include icon.html name=key %}<span class="sr-only">{{ site.data.profile_names[key] }}</span></a>
+{%- endfor %}

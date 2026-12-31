@@ -1,0 +1,185 @@
+// Design tokens: values used in more than one place (one-off values stay inline).
+// The two theme mixins hold the values as custom properties, and the public `$*` tokens resolve to
+// var(). landing.scss and resume.scss import this but not _theme.
+
+// --- Light theme (included by _theme.scss) ---
+@mixin theme-light {
+  color-scheme: light;
+
+  // Monochrome accent: the brand is ink, not a hue. Syntax colors are the one exception.
+  --brand-primary:        #1a1a1a;
+  --brand-primary-hover:  #000;
+  --brand-link:           #1a1a1a;   // in-prose links: ink, the underline carries the affordance
+
+  --text-primary:    #1a1a1a;
+  --text-secondary:  #555;           // post excerpts, secondary labels
+  --text-muted:      #595959;        // meta lines, dates, captions
+  --text-faint:      #6f6f6f;        // placeholders, empty states, year headings (4.8:1)
+
+  --bg-page:       #ffffff;
+  --bg-nav:        rgba(250, 250, 250, 0.84);   // site header, blurred; #fbfbfb over the page
+  // The header once the page is scrolled: the same colour over an empty page, but clearer glass, so its
+  // links are stronger to stay readable over photos.
+  --bg-nav-glass:  rgba(247, 247, 247, 0.56);
+  --nav-filter:    blur(18px) saturate(180%);
+  --nav-ink:       #2b2b2b;
+  --bg-surface:    #ffffff;          // cards, inputs, markers: the "paper"
+  --bg-soft:       #fafafa;          // post excerpt rows, TOC, timeline cards
+  --bg-tag:        #f0f0f0;          // chips, timeline borders, inline code
+  --border-light:  #e8e8e8;
+
+  --chrome-muted:  #5b5e66;          // nav links & back-links at rest (~6.5:1 on white)
+  --ink-hover:     #000;
+  --color-success: #10b981;          // "Copied!" state
+
+  --btn-solid-bg:  #1a1a1a;          // filled buttons, inverted tooltip background
+  --btn-solid-fg:  #ffffff;
+  --surface-overlay: rgba(255, 255, 255, 0.9);  // floating capsule/copy-btn backdrops
+  --logo-bg:       #ffffff;          // pad behind company logos
+
+  // Code panel (One Light).
+  --code-bg:      #f7f7f8;
+  --code-fg:      #383a42;
+  --code-comment: #8c8fa1;
+  --code-keyword: #a626a4;
+  --code-string:  #50a14f;
+  --code-number:  #986801;
+  --code-func:    #4078f2;
+  --code-class:   #c18401;
+  --code-tag:     #e45649;
+  --code-cyan:    #0184bc;
+  --code-scrollbar: rgba(0, 0, 0, 0.2);
+
+  // Timeline rail / marker pulse (need alpha, so precomputed per theme).
+  --timeline-rail-top:    rgba(26, 26, 26, 0.6);
+  --timeline-rail-bottom: rgba(100, 116, 139, 0.55);
+  --marker-pulse:         rgba(26, 26, 26, 0.35);
+  --timeline-hover-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+
+  --shadow-lg: 0 5px 10px 0 rgba(0, 0, 0, 0.15);
+}
+
+// --- Dark theme ---
+@mixin theme-dark {
+  color-scheme: dark;
+
+  // Contrast checked for WCAG AA against --bg-page (#0d0d0f).
+  --brand-primary:        #ededed;
+  --brand-primary-hover:  #fff;
+  --brand-link:           #ededed;
+
+  --text-primary:    #ededed;
+  --text-secondary:  #b6b6bb;
+  --text-muted:      #9a9aa1;
+  --text-faint:      #8b8c93;   // keep below --text-muted, but bright enough to read
+
+  --bg-page:       #0d0d0f;
+  --bg-nav:        rgba(22, 22, 25, 0.84);
+  --bg-nav-glass:  rgba(29, 29, 32, 0.56);
+  --nav-filter:    blur(18px) saturate(180%) brightness(0.75);   // dims white photos under the light text
+  --nav-ink:       #e0e0e4;
+  --bg-surface:    #161619;
+  --bg-soft:       #1a1a1e;
+  --bg-tag:        #26262b;
+  --border-light:  #303138;   // bright enough that bordered surfaces keep a visible edge
+
+  --chrome-muted:  #b0b1b7;   // readable on dark, still muted next to the white name
+  --ink-hover:     #fff;
+  --color-success: #34d399;
+
+  --btn-solid-bg:  #ededed;
+  --btn-solid-fg:  #0d0d0f;
+  --surface-overlay: rgba(22, 22, 25, 0.9);
+  --logo-bg:       #e8e8ea;   // keep logos on a light pad so they stay legible
+
+  // Code panel (One Dark).
+  --code-bg:      #17181d;
+  --code-fg:      #c8ccd4;
+  --code-comment: #858b98;
+  --code-keyword: #c678dd;
+  --code-string:  #98c379;
+  --code-number:  #d19a66;
+  --code-func:    #61afef;
+  --code-class:   #e5c07b;
+  --code-tag:     #e06c75;
+  --code-cyan:    #56b6c2;
+  --code-scrollbar: rgba(255, 255, 255, 0.22);
+
+  --timeline-rail-top:    rgba(237, 237, 237, 0.5);
+  --timeline-rail-bottom: rgba(100, 116, 139, 0.4);
+  --marker-pulse:         rgba(237, 237, 237, 0.3);
+  --timeline-hover-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);   // black reads as a halo on the near-black page
+
+  --shadow-lg: 0 6px 16px 0 rgba(0, 0, 0, 0.6);
+}
+
+// --- Public tokens: resolve to the custom properties above; use these in rules ---
+$brand-primary:        var(--brand-primary);
+$brand-primary-hover:  var(--brand-primary-hover);
+$brand-link:           var(--brand-link);
+
+$text-primary:    var(--text-primary);
+$text-secondary:  var(--text-secondary);
+$text-muted:      var(--text-muted);
+$text-faint:      var(--text-faint);
+
+$bg-page:      var(--bg-page);
+$bg-nav:       var(--bg-nav);
+$bg-surface:   var(--bg-surface);
+$bg-soft:      var(--bg-soft);
+$bg-tag:       var(--bg-tag);
+$border-light: var(--border-light);
+
+$chrome-muted:  var(--chrome-muted);
+$ink-hover:     var(--ink-hover);
+$color-success: var(--color-success);
+
+$btn-solid-bg:    var(--btn-solid-bg);
+$btn-solid-fg:    var(--btn-solid-fg);
+$surface-overlay: var(--surface-overlay);
+$logo-bg:         var(--logo-bg);
+
+$code-bg:        var(--code-bg);
+$code-fg:        var(--code-fg);
+$code-comment:   var(--code-comment);
+$code-keyword:   var(--code-keyword);
+$code-string:    var(--code-string);
+$code-number:    var(--code-number);
+$code-func:      var(--code-func);
+$code-class:     var(--code-class);
+$code-tag:       var(--code-tag);
+$code-cyan:      var(--code-cyan);
+$code-scrollbar: var(--code-scrollbar);
+
+$shadow-lg: var(--shadow-lg);
+
+// --- Typography ---
+// Sans (Hanken Grotesk, closest free match to Anthropic Sans) is the body default; serif is only
+// for post blockquotes; $font-nav (Inter) is for the nav, the footer, the buttons and the landing role
+// line and motto; $font-mono (IBM Plex Mono) is for code, post dates and small labels.
+$font-sans:  'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+$font-nav:   'Inter', $font-sans;
+$font-serif: 'Charter', 'Iowan Old Style', Georgia, Cambria, 'Times New Roman', Times, serif;
+$font-mono:  'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+
+// One radius for every rectangular surface, buttons included. Circles (avatar, timeline dots)
+// use 50% inline; the landing scroll capsule keeps its own shape.
+$radius: 6px;
+
+// Medium for emphasis; semibold for tight UI labels (chips, table headers) where 500 reads too soft.
+$weight-regular:  400;
+$weight-medium:   500;
+$weight-semibold: 600;
+
+// Type scale; one-off sizes stay inline.
+$text-xs:     0.75rem;    // 12px: tiny chips, tooltips
+$text-chrome: 0.8125rem;  // 13px: mono UI chrome (back-links, timeline meta)
+$text-sm:     0.875rem;   // 14px: meta lines, captions, post-meta
+$text-base:   1rem;       // 16px: body default
+$text-lg:     1.25rem;    // 20px: list titles, h4
+$text-xl:     1.625rem;   // 26px: h2
+$text-2xl:    2rem;       // 32px: page titles (.page-heading); article titles size up from here
+
+// Spacing scale; one-off paddings stay inline.
+$space-sm:   1rem;        // 16px: paragraph gap, between rows
+$space-md:   2rem;        // 32px: between cards / blocks

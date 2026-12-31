@@ -1,0 +1,36 @@
+# /projects cards. The tagline is the repo's GitHub description.
+# The picture or logo at the top of a card shows the project name, so every project needs one of:
+# image: a 2:1 file in assets/images/projects/, the same picture as the repo's GitHub social preview
+# logo: an SVG in _includes/, which also makes the card full width with a demo button (UniFace only)
+# Star and download counts are live shields.io badges, so none are stored here.
+# Optional keys: post_slug (the Write-up link is dropped if no post matches, never a 404), docs,
+# demo, pypi (downloads badge counts PyPI installs instead of GitHub release downloads),
+# stars: false and downloads: false (hide a badge, e.g. on a repo too new for the count to mean much).
+
+projects:
+  - name: "UniFace"
+    repo: "yakhyo/uniface"
+    tagline: "A unified face analysis library for Python"
+    post_slug: "uniface-all-in-one-face-analysis"
+    docs: "https://yakhyo.github.io/uniface/"
+    demo: "https://huggingface.co/spaces/yakhyo/uniface"
+    pypi: "uniface"
+    logo: "uniface-logo.svg"
+
+  - name: "Face Parsing"
+    repo: "yakhyo/face-parsing"
+    image: "face-parsing.webp"
+    tagline: "Real-time facial semantic segmentation with BiSeNet and SegFormer"
+    post_slug: "face-parsing-bisenet"
+    demo: "https://huggingface.co/spaces/yakhyo/face-parsing"
+
+  - name: "Gaze Estimation"
+    repo: "yakhyo/gaze-estimation"
+    image: "gaze-estimation.webp"
+    tagline: "Real-time gaze estimation with ResNet, MobileNet and MobileOne"
+    post_slug: "gaze-estimation"
+
+  - name: "Face Re-Identification"
+    repo: "yakhyo/face-reidentification"
+    image: "face-reidentification.webp"
+    tagline: "Face search and matching with ArcFace and FAISS"

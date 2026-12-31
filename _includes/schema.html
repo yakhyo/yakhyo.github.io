@@ -1,0 +1,145 @@
+{%- comment -%}
+  The page's only JSON-LD graph: head.html strips jekyll-seo-tag's own. Person reads _config.yml and
+  _data/timeline.yml, so it tracks the resume. FAQPage reads `faq: [{q, a}]` from front matter; keep
+  the post's visible FAQ section in sync, since Google requires the markup to match on-page text.
+{%- endcomment -%}
+{%- assign site_url = site.url | append: site.baseurl -%}
+{%- assign site_id = site_url | append: '/#website' -%}
+{%- assign person_id = site_url | append: '/#person' -%}
+{%- assign page_url = page.url | absolute_url -%}
+{%- assign is_post = false -%}
+{%- if page.layout == 'post' -%}{%- assign is_post = true -%}{%- endif -%}
+
+{%- comment -%} Cover image: object form (path/width/height/alt) or bare string. {%- endcomment -%}
+{%- assign img_url = nil -%}
+{%- if page.image.path -%}
+  {%- assign img_raw = page.image.path -%}
+  {%- assign img_w = page.image.width -%}
+  {%- assign img_h = page.image.height -%}
+  {%- assign img_alt = page.image.alt -%}
+{%- elsif page.image -%}
+  {%- assign img_raw = page.image -%}
+{%- endif -%}
+{%- if img_raw -%}
+  {%- if img_raw contains '://' -%}{%- assign img_url = img_raw -%}{%- else -%}{%- assign img_url = img_raw | absolute_url -%}{%- endif -%}
+{%- endif -%}
+
+{%- assign current = site.data.timeline | where: 'date_end', 'Present' | first -%}
+{%- assign schools = site.data.timeline | where_exp: 's', "s.category == 'education' and s.date_end != 'Present'" -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site_id }}",
+      "url": "{{ site_url }}/",
+      "name": {{ site.title | jsonify }},
+      "description": {{ site.description | strip_newlines | strip | jsonify }},
+      "inLanguage": "en",
+      "publisher": { "@id": "{{ person_id }}" }
+    },
+    {
+      "@type": "Person",
+      "@id": "{{ person_id }}",
+      "name": {{ site.author.name | jsonify }},
+      "url": "{{ site_url }}/",
+      "jobTitle": {{ site.author.job_title | default: site.landing_title | jsonify }},
+      "email": "mailto:{{ site.email }}",
+      "image": {
+        "@type": "ImageObject",
+        "url": "{{ '/assets/images/avatar.webp' | absolute_url }}",
+        "width": 800,
+        "height": 800,
+        "caption": {{ site.author.name | jsonify }}
+      },
+      {%- if current %}
+      "affiliation": {
+        "@type": "Organization",
+        "name": {{ current.company | jsonify }},
+        "url": {{ current.link | jsonify }}
+      },
+      {%- endif %}
+      "alumniOf": [
+        {%- for s in schools %}
+        { "@type": "CollegeOrUniversity", "name": {{ s.company | jsonify }}{% if s.link %}, "url": {{ s.link | jsonify }}{% endif %} }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor %}
+      ],
+      "sameAs": [
+        {%- for p in site.profiles %}
+        {{ p[1] | jsonify }}{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor %}
+      ]
+    }
+    {%- if is_post %},
+    {
+      "@type": "BlogPosting",
+      "@id": "{{ page_url }}#article",
+      "headline": {{ page.title | jsonify }},
+      "description": {{ page.description | jsonify }},
+      "url": "{{ page_url }}",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ page_url }}" },
+      "isPartOf": { "@id": "{{ site_id }}" },
+      "inLanguage": "en",
+      "datePublished": "{{ page.date | date_to_xmlschema }}",
+      "dateModified": "{{ page.last_modified_at | default: page.date | date_to_xmlschema }}",
+      "author": { "@id": "{{ person_id }}" },
+      "publisher": { "@id": "{{ person_id }}" },
+      {%- if img_url %}
+      "image": { "@id": "{{ page_url }}#primaryimage" },
+      {%- endif %}
+      "wordCount": {{ page.content | strip_html | number_of_words }},
+      "keywords": {{ page.tags | join: ', ' | jsonify }},
+      "articleSection": {{ page.categories | first | jsonify }},
+      "articleBody": {{ page.excerpt | strip_html | strip_newlines | strip | truncate: 200 | jsonify }}
+    }
+    {%- if img_url %},
+    {
+      "@type": "ImageObject",
+      "@id": "{{ page_url }}#primaryimage",
+      "url": "{{ img_url }}",
+      "contentUrl": "{{ img_url }}",
+      {%- if img_w and img_h %}
+      "width": {{ img_w }},
+      "height": {{ img_h }},
+      {%- endif %}
+      "caption": {{ img_alt | default: page.title | jsonify }}
+    }
+    {%- endif %},
+    {
+      "@type": "BreadcrumbList",
+      "@id": "{{ page_url }}#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Blog", "item": "{{ '/blog/' | absolute_url }}" },
+        { "@type": "ListItem", "position": 3, "name": {{ page.title | jsonify }}, "item": "{{ page_url }}" }
+      ]
+    }
+    {%- if page.faq and page.faq.size > 1 %},
+    {
+      "@type": "FAQPage",
+      "@id": "{{ page_url }}#faq",
+      "mainEntity": [
+        {%- for qa in page.faq %}
+        {
+          "@type": "Question",
+          "name": {{ qa.q | jsonify }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ qa.a | jsonify }} }
+        }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor %}
+      ]
+    }
+    {%- endif -%}
+    {%- elsif page.url != '/' and page.title %},
+    {
+      "@type": "BreadcrumbList",
+      "@id": "{{ page_url }}#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" },
+        { "@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": "{{ page_url }}" }
+      ]
+    }
+    {%- endif %}
+  ]
+}
+</script>

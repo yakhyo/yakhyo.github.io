@@ -1,0 +1,14 @@
+// Theme layer: emits the token custom properties. Imported only by main.scss so :root ships once.
+// Later rules win: light default, explicit dark, then OS dark unless the user forced light.
+// head.html writes the user's choice to <html data-theme> before first paint, so the theme never flashes.
+
+:root { @include theme-light; }
+
+// Dark is screen only: printed pages keep dark text on white paper.
+@media screen {
+  :root[data-theme="dark"] { @include theme-dark; }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include theme-dark; }
+}

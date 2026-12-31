@@ -1,0 +1,10 @@
+# Names of the social icons, read by screen readers. Keys match `profiles` in _config.yml and the icon names.
+github: GitHub
+scholar: Google Scholar
+huggingface: Hugging Face
+email: Email
+twitter: X
+stackoverflow: Stack Overflow
+leetcode: LeetCode
+youtube: YouTube
+telegram: Telegram

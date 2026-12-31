@@ -1,0 +1,16 @@
+// Shared mixins. Import after tokens and before any partial that uses them (main.scss, landing.scss).
+
+// Arrow nudge: the site's one sanctioned hover motion. Include on the link/button itself.
+@mixin arrow-nudge($x: 0, $y: 0) {
+  .icon,
+  svg {
+    transition: transform 0.25s ease;
+  }
+
+  &:hover {
+    .icon,
+    svg {
+      transform: translate($x, $y);
+    }
+  }
+}

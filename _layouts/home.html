@@ -1,0 +1,56 @@
+---
+layout: default
+---
+
+<div class="home">
+  {%- if page.title -%}
+  <header class="blog-header">
+    <h1 class="page-heading">{{ page.title }}</h1>
+    {%- if page.subtitle -%}
+    <p class="blog-intro">{{ page.subtitle }}</p>
+    {%- endif -%}
+  </header>
+  {%- endif -%}
+
+  {{ content }}
+
+  {% assign posts = site.posts %}
+
+  {%- if posts.size > 0 -%}
+
+  <button type="button" class="search-toggle" aria-label="Search posts" hidden>{% include icon.html name="search" %}<span class="search-toggle-label">Search posts</span><kbd class="search-toggle-key">/</kbd></button>
+
+{%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
+  {%- assign posts_by_year = posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+  {%- for year_group in posts_by_year -%}
+  <section class="post-year-group" data-year="{{ year_group.name }}">
+    <h2 class="post-year-heading">{{ year_group.name }}</h2>
+    <ul class="post-list">
+      {%- for post in year_group.items -%}
+      <li class="post-item">
+        <div class="post-meta">
+          <span class="post-date">{{ post.date | date: date_format }}</span>
+        </div>
+        <h3 class="post-list-title">
+          <a class="post-link" href="{{ post.url | relative_url }}">
+            {{ post.title | escape }}
+          </a>
+        </h3>
+        {%- if site.show_excerpts and post.description -%}
+        <div class="post-excerpt">
+          {{ post.description }}
+        </div>
+        {%- elsif site.show_excerpts -%}
+        <div class="post-excerpt">
+          {{ post.excerpt | strip_html | truncate: 220 }}
+        </div>
+        {%- endif -%}
+      </li>
+      {%- endfor -%}
+    </ul>
+  </section>
+  {%- endfor -%}
+
+  {%- endif -%}
+
+</div>

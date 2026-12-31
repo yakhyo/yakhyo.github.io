@@ -1,0 +1,16 @@
+{
+    "name": "Yakhyokhuja Valikhujaev",
+    "short_name": "Yakhyo",
+    "description": "AI Software Engineer working across Computer Vision, LLMs, and multimodal AI.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#fbfbfb",
+    "icons": [
+        {
+            "src": "/assets/images/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

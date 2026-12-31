@@ -1,0 +1,84 @@
+- date: "2026.09"
+  date_end: "Present"
+  title: "PhD in Computer Science and Engineering"
+  company: "Sungkyunkwan University"
+  description: |
+    Doctoral research at the **Information Research Laboratory (InfoLab)**, College of Computing and Informatics, advised by **Prof. Tamer Abuhmed**.
+
+    **Focus:** Facial privacy protection, adversarial machine learning, and identity protection against face recognition and generative AI misuse.
+  category: "education"
+  link: "https://infolab.skku.edu/"
+  logo: "assets/images/logos/skku.png"
+
+- date: "2025.08"
+  date_end: "2026.08"
+  title: "MLOps Engineer"
+  company: "ThakiCloud"
+  description: |
+    - Implemented **Kueue-based workload admission** for the ML platform and automated GPU discovery and queue provisioning.
+    - Built **Go APIs** for submitting training, inference, and benchmarking workloads, and added **event-driven workers** to launch them on Kubernetes and track their status.
+    - Built **asynchronous batch inference** for chat and embeddings, and added **token usage metering and latency monitoring** to the inference platform.
+    - Managed **GitOps releases** for the AI platform with **Helm** and **Argo CD**, and validated deployments across environments.
+  category: "work"
+  link: "https://www.thakicloud.com/"
+  logo: "assets/images/logos/thakicloud.png"
+
+- date: "2024.03"
+  date_end: "2025.08"
+  title: "AI/ML Research Engineer"
+  company: "Aria Studios"
+  description: |
+    - Fine-tuned **Qwen-2.5** models (7B and 3B) for Korean virtual characters using **LoRA** and **DPO**.
+    - Developed real-time voice-to-voice assistants with **LiveKit** and **Whisper**, integrating **MCP servers** for task execution and **Phi-3-Vision** for visual understanding.
+    - Added semantic search over virtual characters using embeddings indexed in **FAISS** and **Pinecone**.
+    - Built inference APIs for self-hosted LLMs (**vLLM**) and **Stable Diffusion** models, using **LangChain** to convert user requests into structured inputs for image and music generation.
+    - Fine-tuned **FLUX** with **LoRA** to generate movie characters with a consistent appearance across scenes.
+  category: "work"
+  link: "https://showaria.com/"
+  logo: "assets/images/logos/aria_studios.png"
+
+- date: "2022.07"
+  date_end: "2023.09"
+  title: "ML Engineer"
+  company: "Pyler"
+  description: |
+    - Built video and image content moderation pipelines for brand safety.
+    - Developed **real-time object detection** and **multi-label classification** models to identify unsafe content.
+    - Clustered datasets using **CLIP embeddings**, **PCA**, **KMeans**, and **DBSCAN** to support data curation and annotation.
+    - Trained and evaluated models on **Kubeflow Pipelines**, applying **active learning** to prioritise samples for annotation.
+  category: "work"
+  link: "https://www.pyler.tech/"
+  logo: "assets/images/logos/pyler.png"
+
+- date: "2020.11"
+  date_end: "2022.07"
+  title: "AI Research Engineer"
+  company: "D-Meta"
+  description: |
+    - Built an **industrial OCR pipeline** for handwritten text on slabs using Spatial Transformer Networks and sequence models.
+    - Built a **real-time license plate recognition pipeline** for RTSP video streams and improved its **F1 score** through active learning, synthetic data, and targeted augmentation.
+    - Deployed a lightweight **vehicle damage detection** model for on-device inference using **TorchScript**.
+    - Used a **Pix2Pix GAN** to remove shadows from vehicle images and improve downstream **damage detection**.
+  category: "work"
+  link: "https://www.d-meta.ai/"
+  logo: "assets/images/logos/dmeta.png"
+
+- date: "2018.09"
+  date_end: "2021.02"
+  title: "MSc in Computer Engineering"
+  company: "Gachon University"
+  description: |
+    Master's degree in Computer Engineering, advised by Prof. Young Im Cho. **CGPA: 4.0/4.5**
+
+    **Graduate Research Assistant** at the **AI and SC Lab**, working on computer vision and lightweight models for edge devices.
+  category: "education"
+  logo: "assets/images/logos/gachon.png"
+
+- date: "2014.09"
+  date_end: "2018.06"
+  title: "BSc in Computer Engineering"
+  company: "Tashkent University of Information Technologies"
+  description: |
+    Bachelor's degree in Computer Engineering. **CGPA: 85/100 (3.72/4.0)**
+  category: "education"
+  logo: "assets/images/logos/tuit.png"

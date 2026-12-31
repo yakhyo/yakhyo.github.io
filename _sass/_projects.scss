@@ -1,0 +1,149 @@
+// /projects: one full-width card for the main project, then a row of picture cards
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1rem 0 2.5rem;
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;             // clips the picture to the rounded corners
+  border: 1px solid $border-light;
+  border-radius: $radius;
+  background: $bg-soft;
+}
+
+// Only the picture reacts to the mouse, because the rest of the card is not a link.
+.project__picture {
+  display: block;
+  overflow: hidden;
+  border-bottom: 1px solid $border-light;
+}
+
+.project__picture > * { transition: transform 0.3s ease; }
+.project__picture:hover > * { transform: scale(1.04); }
+
+// The :not() pair matches the specificity of the article image rule in _blog.scss, which adds
+// padding and rounded corners.
+.post-content .project__picture img:not(.profile-photo):not(.timeline-logo) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  padding: 0;
+  border-radius: 0;
+}
+
+.project__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.project__head {
+  display: flex;
+  gap: 0.4rem;
+}
+
+// Live shields.io badge; pinned height so a slow or blocked request can't reflow the card.
+.project__stars {
+  flex-shrink: 0;
+  height: 20px;
+  width: auto;
+  border-radius: $radius;
+}
+
+.post-content .project__tagline {
+  margin: 0.35rem 0 0;
+  font-size: $text-sm;
+  line-height: 1.6;
+  color: $text-muted;
+  flex-grow: 1;                 // keeps the links level across a row
+}
+
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.project__links a,
+.project-more a {
+  font-size: $text-chrome;
+  font-weight: 500;
+  color: $text-muted;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.project-more a { border-bottom-color: $border-light; }   // stands alone, so it needs a visible line
+
+.project__links a:hover,
+.project-more a:hover {
+  color: $text-primary;
+  border-bottom-color: $text-primary;
+}
+
+.project--featured {
+  grid-column: 1 / -1;
+  flex-direction: row;
+
+  .project__picture {
+    display: flex;
+    flex: 0 0 50%;
+    align-items: center;
+    justify-content: center;
+    min-height: 190px;
+    border-right: 1px solid $border-light;
+    border-bottom: 0;
+    color: $text-primary;       // the name in the logo is drawn in currentColor
+    background: $bg-surface;
+  }
+
+  .project__logo { width: 62%; }
+
+  .project__body {
+    justify-content: center;
+    padding: 1.5rem;
+  }
+}
+
+.post-content .project--featured .project__tagline {
+  flex-grow: 0;
+  font-size: $text-base;
+  color: $text-primary;
+}
+
+.btn.project__demo {
+  align-self: flex-start;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0.9rem;
+  font-size: $text-chrome;
+}
+
+@media (max-width: 700px) {
+  .project-grid { grid-template-columns: 1fr; }
+
+  .project--featured {
+    flex-direction: column;
+
+    .project__picture {
+      flex: none;
+      border-right: 0;
+      border-bottom: 1px solid $border-light;
+    }
+
+    .project__body { padding: 1rem 1.25rem 1.25rem; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project__picture > * { transition: none; }
+  .project__picture:hover > * { transform: none; }
+}

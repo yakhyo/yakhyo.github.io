@@ -1,0 +1,53 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  {%- comment -%} Applies a saved theme before first paint; with none, CSS follows prefers-color-scheme.
+  Keep it inline, synchronous, and above the CSS. {%- endcomment %}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  {%- comment -%} $bg-nav, not $bg-page: the browser bar sits flush on the nav. site.js repeats these values. {%- endcomment %}
+  <meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161619" media="(prefers-color-scheme: dark)">
+  {%- comment -%} Drop the plugin's JSON-LD (schema.html emits the only graph) and its version banner comment. {%- endcomment -%}
+  {%- capture seo_html -%}{%- seo -%}{%- endcapture -%}
+  {%- assign seo_html = seo_html | split: '<script type="application/ld+json">' | first -%}
+  {%- assign seo_banner = seo_html | split: '-->' | first | append: '-->' -%}
+  {{ seo_html | remove_first: seo_banner }}
+  {%- include schema.html -%}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500&display=swap">
+  {%- if page.url == '/' -%}
+  <link rel="preload" as="image" href="{{ "/assets/images/avatar.webp" | relative_url }}" fetchpriority="high">
+  {%- endif -%}
+
+  <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
+  <link rel="icon" type="image/x-icon" href="{{ "/favicon.ico" | relative_url }}?v=3">
+  <link rel="apple-touch-icon" href="{{ "/assets/images/icon-512.png" | relative_url }}">
+  <link rel="manifest" href="{{ "/site.webmanifest" | relative_url }}">
+  {%- if page.custom_css -%}
+    {%- assign css_files = page.custom_css | split: ',' -%}
+    {%- for css in css_files -%}
+    <link rel="stylesheet" href="{{ "/assets/css/" | append: css | strip | append: ".css" | relative_url }}">
+    {%- endfor -%}
+  {%- endif -%}
+  {%- feed_meta -%}
+  {%- if jekyll.environment == 'production' and site.google_analytics -%}
+    {%- include google-analytics.html -%}
+  {%- endif -%}
+  {%- if page.custom_js -%}
+    {%- assign js_files = page.custom_js | split: ',' -%}
+    {%- for js in js_files -%}
+    <script src="{{ "/assets/js/" | append: js | strip | append: ".js" | relative_url }}" defer></script>
+    {%- endfor -%}
+  {%- endif -%}
+</head>
+

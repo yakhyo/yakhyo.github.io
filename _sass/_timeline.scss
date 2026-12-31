@@ -1,0 +1,343 @@
+.timeline-container {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto 3.75rem;          // the heading's own margin sets the gap above
+}
+
+.timeline-entry {
+  --marker-left: 130px;
+  --marker-top: 26px;
+  --marker-size: 14px;
+  --entry-gap: 1rem;
+  --rail-gap: 5px;                 // breathing room between the rail and each dot
+
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: var(--entry-gap);
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.timeline-entry.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.timeline-entry:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  // Spans from this dot to the next entry's dot, stopping --rail-gap short of each.
+  left: calc(var(--marker-left) + var(--marker-size) / 2 - 0.5px);
+  top: calc(var(--marker-top) + var(--marker-size) + var(--rail-gap));
+  bottom: calc(var(--rail-gap) - var(--entry-gap) - var(--marker-top));
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    var(--timeline-rail-top) 0%,
+    var(--timeline-rail-bottom) 100%
+  );
+}
+
+.timeline-marker {
+  position: absolute;
+  left: var(--marker-left);
+  top: var(--marker-top);
+  width: var(--marker-size);
+  height: var(--marker-size);
+  box-sizing: border-box;          // dot renders exactly --marker-size so the rail centres on it
+  background: $bg-surface;
+  border: 2px solid $text-primary;
+  border-radius: 50%;
+  z-index: 1;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.timeline-entry[data-current="true"] .timeline-marker {
+  background: $text-primary;
+  animation: pulse-marker 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse-marker {
+  0%   { box-shadow: 0 0 0 0 var(--marker-pulse); }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+// Hover only where a pointer can hover; on touch screens it would stick after a tap and shift the card.
+@media (hover: hover) {
+  .timeline-entry:hover .timeline-marker {
+    transform: scale(1.2);
+  }
+
+  .timeline-entry:hover .timeline-content {
+    box-shadow: var(--timeline-hover-shadow);
+    transform: translateY(-2px);
+  }
+}
+
+// Dates match the company line on the card, with digits lined up down the rail.
+.timeline-date {
+  min-width: 8rem;                 // fits "2025.08 – 2026.08" on one line
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+  color: $text-muted;
+  font-weight: $weight-regular;
+  line-height: 1.6;
+  padding-top: calc(var(--marker-top) + var(--marker-size) / 2 - 0.8em);   // level with the dot
+  display: flex;
+  gap: 0.25em;                     // a normal space, the same on both sides of the dash
+  white-space: nowrap;
+}
+
+.date-start {
+  display: block;
+}
+
+.date-end {
+  display: block;
+}
+
+.timeline-content {
+  flex: 1;
+  margin-left: 2.5rem;
+  background: $bg-soft;
+  border-radius: $radius;
+  border: 1px solid $bg-tag;
+  interpolate-size: allow-keywords;   // lets ::details-content animate to auto height
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+// The <summary>: role, company and category stay visible; the description opens on click.
+.timeline-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker { display: none; }
+
+  &:focus-visible {
+    outline: 2px solid $text-primary;
+    outline-offset: 2px;
+  }
+}
+
+// lucide chevron-down from timeline.html; flips when the card is open.
+.timeline-chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: $text-muted;
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s ease;
+  }
+}
+
+.timeline-content[open] .timeline-chevron .icon {
+  transform: rotate(180deg);
+}
+
+.timeline-content::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+}
+
+.timeline-content[open]::details-content {
+  block-size: auto;
+}
+
+.timeline-body {
+  padding: 0 1.25rem 1.1rem;
+}
+
+.timeline-logo {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  border-radius: $radius;
+  background: $logo-bg;
+  padding: 0.25rem;
+  box-sizing: content-box;
+  flex-shrink: 0;
+  border: 1px solid $bg-tag;
+}
+
+.timeline-header-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.timeline-header .timeline-title {
+  margin: 0 0 0.125rem 0;
+  font-size: 1.125rem;   // 18px on desktop; tablet and phone sizes below
+  font-weight: $weight-medium;     // like the blog list titles
+  letter-spacing: normal;
+  color: $text-primary;
+  line-height: 1.3;
+}
+
+.timeline-header .timeline-company {
+  margin: 0;
+  font-size: $text-sm;
+  color: $text-muted;
+  font-weight: $weight-regular;
+  line-height: 1.3;
+}
+
+.timeline-description {
+  margin: 0;
+  font-size: $text-sm;
+  line-height: 1.7;
+  color: $text-secondary;
+
+  // Same gap as the takeaways box; the .post-content prose gap (1.25em) is too wide for a card.
+  p { margin: 0 0 0.6rem; }
+  p:last-child { margin-bottom: 0; }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul li {
+    position: relative;
+    margin: 0 0 0.3rem;
+    padding-left: 0.9rem;
+
+    &:last-child { margin-bottom: 0; }
+
+    // Hanging dash at the card's text edge, so it lines up with the View link.
+    &::before {
+      content: '\2013';
+      position: absolute;
+      left: 0;
+      color: $text-muted;
+    }
+  }
+}
+
+// Deliberately one neutral chip for every category; the label carries the distinction.
+.timeline-category {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  border-radius: $radius;
+  flex-shrink: 0;
+  background: $bg-tag;
+  color: $text-muted;
+}
+
+// Plain underlined address: a faint hairline that darkens with the text on hover.
+.timeline-link {
+  // Block-level, so the link sits on its own line box and not on the parent's taller one.
+  display: block;
+  width: fit-content;
+  margin-top: 0.6rem;
+  font-size: $text-chrome;
+  line-height: 1.7;
+  color: $text-secondary;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: $border-light;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+
+  // Minima's `a:visited` (0,1,1) outranks this class; keep visited links the same grey.
+  &:visited { color: $text-secondary; }
+
+  &:hover {
+    color: $text-primary;
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+  }
+}
+
+.timeline-empty {
+  text-align: center;
+  color: $text-faint;
+  font-size: 1rem;
+  padding: 2.5rem 0;
+}
+
+
+@media (max-width: 768px) and (min-width: 601px) {
+  .timeline-entry {
+    --marker-left: 127px;
+  }
+
+  .timeline-date {
+    min-width: 7.75rem;
+  }
+
+  .timeline-content {
+    margin-left: 1.875rem;
+  }
+
+  .timeline-category {
+    display: none;
+  }
+
+  .timeline-logo {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .timeline-header .timeline-title {
+    font-size: 1rem;
+  }
+
+}
+
+// Dates go above the cards from 600px, the width where the header switches to the "Y" icon.
+@media (max-width: 600px) {
+  .timeline-entry {
+    --marker-left: 6px;              // centres the rail under the header's 24px "Y" icon
+    --marker-top: 5px;
+    --marker-size: 12px;
+    flex-direction: column;
+    padding-left: 1.5rem;            // narrow rail: the card needs the width for two-line titles
+  }
+
+  .timeline-date {
+    min-width: auto;
+    padding-top: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-content {
+    margin-left: 0;
+    align-self: stretch;           // a collapsed card would otherwise shrink to its header
+  }
+
+  .timeline-header {
+    gap: 0.5rem;
+    padding: 0.875rem;
+  }
+
+  .timeline-header .timeline-title {
+    font-size: 1rem;
+  }
+
+  .timeline-body {
+    padding: 0 0.875rem 0.875rem;
+  }
+
+  .timeline-category {
+    display: none;
+  }
+
+  .timeline-logo {
+    width: 2rem;
+    height: 2rem;
+  }
+}
